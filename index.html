@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integration Masterclass: O-Level Add Math</title>
+    
+    <!-- We use Inter for a clean, modern UI and Merriweather for elegant mathematical text -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Customizing the Tailwind theme to give it that premium, bespoke dark mode feel
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    colors: {
+                        primary: '#f59e0b', // A vibrant yellow/amber for accents and highlights
+                        secondary: '#fbbf24', // Lighter yellow
+                        dark: '#000000', // Deep black for deep backgrounds
+                        surface: '#0f172a', // Dark blue for the main content area (slate-900)
+                        surface2: '#1e293b', // Slightly lighter dark blue for cards (slate-800)
+                        background: '#020617' // The absolute deepest blue/black for the outer edges
+                    },
+                    boxShadow: {
+                        // Custom soft shadow for floating cards in dark mode
+                        'premium': '0 10px 40px -10px rgba(0,0,0,0.5)',
+                        'premium-hover': '0 20px 40px -10px rgba(245, 158, 11, 0.15)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <script>
+        // MathJax configuration to perfectly render LaTeX math equations
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global' // Caches SVG paths to make rendering much faster
+            },
+            startup: {
+                typeset: false // We delay rendering until our dynamic questions are fully loaded into the DOM
+            }
+        };
+    </script>
+    <!-- Load the MathJax library asynchronously so it doesn't block page load -->
+    <script type="text/javascript" id="MathJax-script" async
+      src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js">
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #020617; /* Very dark blue */
+            color: #f1f5f9; /* Slate 100 - Off white */
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased; /* Makes text look sharper on Mac/iOS */
+        }
+        
+        .math-text {
+            font-family: 'Merriweather', serif;
+        }
+
+        /* 
+           Page Transition Logic 
+           We hide all pages by default, and only show the one with the 'active' class.
+           The fadeIn animation gives it a smooth, fluid entry.
+        */
+        .section-page {
+            display: none;
+            animation: fadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        
+        .section-page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Custom, sleek scrollbar design for a premium dark mode feel */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155; 
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #f59e0b; /* Yellow thumb on hover */
+        }
+
+        /* 
+           Smooth native accordion animations 
+           This styles the <details> and <summary> tags to open smoothly
+        */
+        details > summary {
+            list-style: none;
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+        details[open] summary ~ * {
+            animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes slideDown {
+            0% { opacity: 0; transform: translateY(-10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Enlarge mathematical equations slightly for better readability */
+        .mjx-chtml { font-size: 110% !important; }
+        
+        /* Ensures MathJax renders correctly in dark mode (makes the SVG fill white instead of black) */
+        svg[data-mjx-hdw] {
+            fill: currentColor;
+        }
+    </style>
+</head>
+<body class="flex h-screen w-full selection:bg-primary/30 selection:text-primary">
+
+    <!-- Mobile background dimming overlay (only visible on small screens when menu is open) -->
+    <div id="mobile-overlay" class="fixed inset-0 bg-black/70 z-40 hidden lg:hidden backdrop-blur-sm transition-opacity duration-300 opacity-0" onclick="toggleMenu()"></div>
+
+    <!-- The main navigation sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-50 w-72 bg-surface2/95 backdrop-blur-xl border-r border-slate-800 lg:shadow-none shadow-2xl transform -translate-x-full lg:translate-x-0 transition-transform duration-400 ease-out flex flex-col h-full">
+        
+        <!-- Sidebar Header / Branding -->
+        <div class="bg-gradient-to-br from-surface to-black p-8 text-white rounded-br-[3rem] shrink-0 relative overflow-hidden border-b border-slate-800">
+            <!-- Decorative background pattern -->
+            <div class="absolute inset-0 bg-primary/5 opacity-30 transform -rotate-12 scale-150 pointer-events-none"></div>
+            <h1 class="text-2xl font-bold mb-1 tracking-tight relative z-10 text-primary">Add Math</h1>
+            <p class="text-slate-400 text-sm font-medium relative z-10 opacity-90">Syllabus 4037: Integration</p>
+        </div>
+        
+        <!-- Navigation Links -->
+        <nav class="flex-1 p-5 space-y-1 overflow-y-auto mt-2 pb-24">
+            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 px-3 mt-2">Modules</h3>
+            
+            <button onclick="navigateTo('home')" id="nav-home" class="nav-btn w-full text-left px-4 py-3.5 rounded-2xl transition-all duration-300 font-medium bg-primary/10 text-primary shadow-sm border border-primary/20 mb-2 flex items-center gap-3 hover:shadow-md active:scale-95">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                Overview
+            </button>
+            
+            <button onclick="navigateTo('powers')" id="nav-powers" class="nav-btn w-full text-left px-4 py-3 rounded-2xl transition-all duration-300 font-medium text-slate-400 hover:bg-surface hover:text-primary mb-1 active:scale-95">
+                1. Powers of x ($x^n$)
+            </button>
+            
+            <button onclick="navigateTo('reciprocals')" id="nav-reciprocals" class="nav-btn w-full text-left px-4 py-3 rounded-2xl transition-all duration-300 font-medium text-slate-400 hover:bg-surface hover:text-primary mb-1 active:scale-95">
+                2. Reciprocals ($\frac{1}{x}$)
+            </button>
+            
+            <button onclick="navigateTo('linear')" id="nav-linear" class="nav-btn w-full text-left px-4 py-3 rounded-2xl transition-all duration-300 font-medium text-slate-400 hover:bg-surface hover:text-primary mb-1 active:scale-95">
+                3. Linear Powers ($(ax+b)^n$)
+            </button>
+            
+            <button onclick="navigateTo('trig')" id="nav-trig" class="nav-btn w-full text-left px-4 py-3 rounded-2xl transition-all duration-300 font-medium text-slate-400 hover:bg-surface hover:text-primary mb-1 active:scale-95">
+                4. Trigonometric Functions
+            </button>
+            
+            <button onclick="navigateTo('exp')" id="nav-exp" class="nav-btn w-full text-left px-4 py-3 rounded-2xl transition-all duration-300 font-medium text-slate-400 hover:bg-surface hover:text-primary mb-1 active:scale-95">
+                5. Exponential Functions
+            </button>
+            
+            <h3 class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-4 px-3 mt-8">Applications</h3>
+            
+            <button onclick="navigateTo('definite')" id="nav-definite" class="nav-btn w-full text-left px-4 py-3 rounded-2xl transition-all duration-300 font-medium text-slate-400 hover:bg-surface hover:text-primary mb-1 active:scale-95">
+                6. Definite Integrals
+            </button>
+            
+            <button onclick="navigateTo('areas')" id="nav-areas" class="nav-btn w-full text-left px-4 py-3 rounded-2xl transition-all duration-300 font-medium text-slate-400 hover:bg-surface hover:text-primary mb-1 active:scale-95">
+                7. Area Under Curves
+            </button>
+            
+            <button onclick="navigateTo('kinematics')" id="nav-kinematics" class="nav-btn w-full text-left px-4 py-3 rounded-2xl transition-all duration-300 font-medium text-slate-400 hover:bg-surface hover:text-primary mb-1 active:scale-95">
+                8. Kinematics (s, v, a)
+            </button>
+
+            <button onclick="navigateTo('interactive')" id="nav-interactive" class="nav-btn w-full text-left px-4 py-3 rounded-2xl transition-all duration-300 font-medium text-slate-400 hover:bg-surface hover:text-primary mb-1 active:scale-95">
+                9. Interactive Grapher & Sim
+            </button>
+        </nav>
+
+        <!-- Sidebar Footer -->
+        <div class="shrink-0 p-5 border-t border-slate-800 bg-surface2/80 backdrop-blur-md absolute bottom-0 w-full z-10">
+            <p class="text-[10px] font-bold text-primary text-center uppercase tracking-widest">Made By K210209♤ Studios</p>
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-screen overflow-hidden relative bg-background">
+        
+        <!-- Mobile Header (Visible only on small screens) -->
+        <header class="lg:hidden bg-surface2/80 backdrop-blur-xl border-b border-slate-800 p-4 flex items-center gap-4 sticky top-0 z-30 shadow-md">
+            <button onclick="toggleMenu()" class="p-2 bg-surface border border-slate-700 rounded-xl text-primary hover:bg-slate-800 active:scale-90 transition-all focus:outline-none shrink-0 shadow-sm">
+                <svg id="menu-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+            <h1 class="font-bold text-lg text-white truncate tracking-tight">Integration Masterclass</h1>
+        </header>
+
+        <!-- Main Scrollable Area -->
+        <div class="flex-1 overflow-y-auto p-5 md:p-10 pb-32 scroll-smooth" id="main-content">
+            <div class="max-w-5xl mx-auto w-full">
+
+                <section id="home" class="section-page active">
+                    <!-- Hero Banner -->
+                    <div class="bg-gradient-to-br from-surface to-black rounded-[2rem] p-10 md:p-14 text-white shadow-premium mb-14 relative overflow-hidden transition-transform duration-500 hover:scale-[1.01] border border-slate-800">
+                        <div class="absolute right-0 top-0 opacity-10 transform translate-x-1/4 -translate-y-1/4 pointer-events-none text-primary">
+                            <svg width="500" height="500" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 22h20L12 2z"/></svg>
+                        </div>
+                        <div class="relative z-10">
+                            <span class="inline-block py-1 px-3 rounded-full bg-primary/20 text-primary text-xs font-bold tracking-widest uppercase mb-4 border border-primary/30">Module 4037</span>
+                            <h2 class="text-4xl md:text-5xl lg:text-6xl font-extrabold mb-6 tracking-tight leading-tight">Integration <br/><span class="text-primary">Masterclass</span></h2>
+                            <p class="text-slate-300 text-lg md:text-xl leading-relaxed max-w-2xl font-light">
+                                Welcome to the interactive learning hub. Explore deep concepts, geometric applications, and dive into our massive practice bank to build your intuition.
+                            </p>
+                            <div class="mt-10 pt-8 border-t border-slate-800">
+                                <p class="text-sm font-bold text-primary uppercase tracking-widest flex items-center gap-2">
+                                    Made by K210209♤ Studios
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Intro Explanation -->
+                    <div class="mb-14">
+                        <h2 class="text-3xl font-extrabold text-white mb-8 tracking-tight">The Reverse Process</h2>
+                        <div class="grid lg:grid-cols-2 gap-8">
+                            <div class="space-y-6">
+                                <p class="text-lg text-slate-300 leading-relaxed font-light">
+                                    Calculus is all about construction and deconstruction. While <strong>differentiation</strong> breaks a function down to find its gradient (rate of change), <strong>integration</strong> puts those pieces back together to discover the original function.
+                                </p>
+                                <div class="bg-surface2 p-8 rounded-3xl border border-slate-800 shadow-premium transition-shadow hover:shadow-premium-hover">
+                                    <h4 class="font-bold text-primary mb-6 flex items-center gap-3 text-lg">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                                        The Closed Loop
+                                    </h4>
+                                    <div class="flex items-center justify-between text-center font-serif text-lg bg-surface p-6 rounded-2xl border border-slate-700 overflow-x-auto whitespace-nowrap">
+                                        <div class="px-4 font-bold text-white">Function<br/><span class="text-primary mt-2 block">$F(x)$</span></div>
+                                        <div class="flex flex-col items-center px-4 text-slate-400 text-sm font-sans font-medium gap-2">
+                                            <span class="bg-surface2 px-3 py-1 rounded-full shadow-sm text-xs tracking-wider border border-slate-700">Differentiate $\rightarrow$</span>
+                                            <span class="bg-surface2 px-3 py-1 rounded-full shadow-sm text-xs tracking-wider border border-slate-700">$\leftarrow$ Integrate</span>
+                                        </div>
+                                        <div class="px-4 font-bold text-white">Gradient<br/><span class="text-emerald-400 mt-2 block">$f(x)$</span></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-surface2 p-8 rounded-3xl shadow-sm border border-slate-800">
+                                <div class="w-14 h-14 bg-surface rounded-2xl flex items-center justify-center text-primary mb-6 shadow-sm border border-slate-700">
+                                    <span class="font-serif font-extrabold text-2xl">+c</span>
+                                </div>
+                                <h3 class="text-2xl font-bold text-white mb-4 tracking-tight">The Lost Constant</h3>
+                                <p class="text-slate-300 mb-5 leading-relaxed font-light">
+                                    When you differentiate $x^2 + 5$, the $5$ becomes $0$. If you differentiate $x^2 - 99$, the $99$ becomes $0$. They both result in $2x$. 
+                                </p>
+                                <p class="text-slate-300 mb-6 leading-relaxed font-light">
+                                    So, when we reverse direction and integrate $2x$, we know it came from $x^2$, but the original number is lost forever. We use $+c$ (the constant of integration) to stand in for that lost number.
+                                </p>
+                                <div class="bg-surface text-primary text-base font-bold p-4 rounded-xl text-center shadow-sm font-serif border border-slate-700">
+                                    $\int 2x \, dx = x^2 + c$
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Suggestions & Tips -->
+                    <div class="bg-surface2 border border-slate-800 rounded-[2rem] p-8 md:p-10 mb-14 shadow-premium">
+                        <h3 class="text-2xl font-bold text-white mb-8 flex items-center gap-3 tracking-tight">
+                            <svg class="w-7 h-7 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                            Suggestions for Success
+                        </h3>
+                        <div class="grid md:grid-cols-2 gap-5">
+                            <div class="bg-surface p-6 rounded-2xl border border-slate-700 transition-all hover:-translate-y-1 hover:shadow-md hover:border-primary/50">
+                                <h4 class="font-bold text-white mb-2 text-lg">1. Expand & Simplify First</h4>
+                                <p class="text-slate-400 leading-relaxed font-light">It is generally much easier to expand brackets or separate fractions before attempting to integrate.</p>
+                            </div>
+                            <div class="bg-surface p-6 rounded-2xl border border-slate-700 transition-all hover:-translate-y-1 hover:shadow-md hover:border-primary/50">
+                                <h4 class="font-bold text-white mb-2 text-lg">2. Rewrite Roots as Powers</h4>
+                                <p class="text-slate-400 leading-relaxed font-light">Converting roots to fractional powers (e.g., $\sqrt{x} \to x^{\frac{1}{2}}$) makes the standard power rule easy to apply.</p>
+                            </div>
+                            <div class="bg-surface p-6 rounded-2xl border border-slate-700 transition-all hover:-translate-y-1 hover:shadow-md hover:border-primary/50">
+                                <h4 class="font-bold text-white mb-2 text-lg">3. The Differentiation Check</h4>
+                                <p class="text-slate-400 leading-relaxed font-light">A great habit: quickly differentiate your final integrated answer in your head. It should perfectly match the original question.</p>
+                            </div>
+                            <div class="bg-surface p-6 rounded-2xl border border-slate-700 transition-all hover:-translate-y-1 hover:shadow-md hover:border-primary/50">
+                                <h4 class="font-bold text-white mb-2 text-lg">4. Always Use Radians</h4>
+                                <p class="text-slate-400 leading-relaxed font-light">Calculus rules for trigonometric functions rely entirely on radians. Keep your calculator in radian mode!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="qb-home"></div>
+                </section>
+
+                <section id="powers" class="section-page">
+                    <div class="mb-10">
+                        <span class="text-xs font-bold tracking-widest text-primary uppercase bg-primary/10 px-3 py-1 rounded-full border border-primary/20">Section 1</span>
+                        <h2 class="text-4xl md:text-5xl font-extrabold text-white mt-6 mb-6 tracking-tight">Powers of x</h2>
+                        <p class="text-slate-300 text-lg leading-relaxed font-light max-w-3xl">The fundamental rule of polynomial integration. To reverse the process of differentiation, we do the exact opposite steps in reverse order: <strong>add one to the power, then divide by the new power</strong>.</p>
+                    </div>
+
+                    <div class="bg-surface2 rounded-[2rem] shadow-premium border border-slate-800 overflow-hidden mb-12">
+                        <div class="p-10 md:p-14 flex justify-center items-center overflow-x-auto bg-surface">
+                            <div class="text-3xl md:text-4xl text-white whitespace-nowrap font-serif font-bold tracking-tight">
+                                $$ \int ax^n \, dx = \frac{ax^{n+1}}{n+1} + c $$
+                            </div>
+                        </div>
+                        <div class="bg-primary/10 p-6 md:p-8 text-primary/90 border-t border-primary/20">
+                            <strong class="text-primary">Note:</strong> This rule applies to any positive, negative, or fractional power $n$, <strong>except</strong> when $n = -1$.
+                        </div>
+                    </div>
+
+                    <div class="bg-surface2 p-8 md:p-10 rounded-[2rem] shadow-premium border border-slate-800 mb-12 flex flex-col items-center">
+                        <h3 class="font-bold text-white mb-6 text-xl tracking-tight text-center">Visualizing: Integrating a Polynomial</h3>
+                        <svg viewBox="0 0 400 200" class="w-full max-w-xl bg-black border border-slate-800 rounded-2xl shadow-inner">
+                            <line x1="20" y1="170" x2="380" y2="170" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+                            <line x1="40" y1="20" x2="40" y2="180" stroke="#475569" stroke-width="2" stroke-linecap="round"/>
+                            <path d="M 40 170 Q 150 160, 280 30" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+                            <path d="M 40 170 Q 150 160, 250 65 L 250 170 Z" fill="#f59e0b" fill-opacity="0.3"/>
+                            <line x1="250" y1="170" x2="250" y2="65" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6,4"/>
+                            <text x="250" y="190" text-anchor="middle" font-family="serif" font-style="italic" font-weight="bold" font-size="14" fill="#cbd5e1">x</text>
+                            <text x="180" y="140" text-anchor="middle" font-family="serif" font-size="16" fill="#fbbf24" font-weight="bold">∫ x² dx = x³/3</text>
+                        </svg>
+                        <p class="text-slate-400 text-sm mt-5 text-center max-w-lg leading-relaxed font-light">Integrating a power function like $x^2$ calculates the continuously growing area underneath its curve.</p>
+                    </div>
+
+                    <div id="qb-powers"></div>
+                </section>
+
+                <section id="reciprocals" class="section-page">
+                    <div class="mb-10">
+                        <span class="text-xs font-bold tracking-widest text-primary uppercase bg-primary/10 px-3 py-1 rounded-full border border-primary/20">Section 2</span>
+                        <h2 class="text-4xl md:text-5xl font-extrabold text-white mt-6 mb-6 tracking-tight">Reciprocal Functions</h2>
+                        <p class="text-slate-300 text-lg leading-relaxed font-light max-w-3xl">If you apply the power rule to $x^{-1}$, you would divide by zero. Instead, integrating the reciprocal function elegantly yields the natural logarithm.</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6 mb-10">
+                        <div class="bg-surface2 rounded-[2rem] shadow-premium border border-slate-800 overflow-hidden">
+                            <div class="bg-surface border-b border-slate-700 p-5">
+                                <h3 class="font-bold text-slate-300 text-center tracking-wide">Basic Form</h3>
+                            </div>
+                            <div class="p-8 text-center text-2xl overflow-x-auto font-serif text-white">
+                                $$ \int \frac{1}{x} \, dx = \ln|x| + c $$
+                            </div>
+                        </div>
+                        <div class="bg-surface2 rounded-[2rem] shadow-premium border border-slate-800 overflow-hidden">
+                            <div class="bg-surface border-b border-slate-700 p-5">
+                                <h3 class="font-bold text-slate-300 text-center tracking-wide">Linear Form (O-Level)</h3>
+                            </div>
+                            <div class="p-8 text-center text-2xl overflow-x-auto font-serif text-white">
+                                $$ \int \frac{1}{ax+b} \, dx = \frac{1}{a}\ln|ax+b| + c $$
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-rose-950/30 border border-rose-900/50 rounded-2xl p-6 mb-12 shadow-sm flex items-start gap-4">
+                        <svg class="w-8 h-8 text-rose-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                        <div>
+                            <h4 class="font-bold text-rose-400 mb-2">Examiner Tip</h4>
+                            <p class="text-rose-200/80 font-light leading-relaxed">The $\ln(ax+b)$ rule is strictly for denominators that are <strong>linear</strong>.</p>
+                        </div>
+                    </div>
+
+                    <div id="qb-reciprocals"></div>
+                </section>
+
+                <section id="linear" class="section-page">
+                    <div class="mb-10">
+                        <span class="text-xs font-bold tracking-widest text-primary uppercase bg-primary/10 px-3 py-1 rounded-full border border-primary/20">Section 3</span>
+                        <h2 class="text-4xl md:text-5xl font-extrabold text-white mt-6 mb-6 tracking-tight">Linear Expressions to a Power</h2>
+                        <p class="text-slate-300 text-lg leading-relaxed font-light max-w-3xl">When a linear bracket $(ax+b)$ is raised to a large power, expanding it is impractical. We can use a shortcut that acts as the reverse of the chain rule.</p>
+                    </div>
+
+                    <div class="bg-surface2 rounded-[2rem] shadow-premium border border-slate-800 overflow-hidden mb-12">
+                        <div class="p-10 flex justify-center items-center overflow-x-auto bg-surface">
+                            <div class="text-2xl md:text-4xl text-white whitespace-nowrap font-serif font-bold tracking-tight">
+                                $$ \int (ax+b)^n \, dx = \frac{(ax+b)^{n+1}}{a(n+1)} + c $$
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="qb-linear"></div>
+                </section>
+
+                <section id="trig" class="section-page">
+                    <div class="mb-10">
+                        <span class="text-xs font-bold tracking-widest text-primary uppercase bg-primary/10 px-3 py-1 rounded-full border border-primary/20">Section 4</span>
+                        <h2 class="text-4xl md:text-5xl font-extrabold text-white mt-6 mb-6 tracking-tight">Trigonometric Functions</h2>
+                        <p class="text-slate-300 text-lg leading-relaxed font-light max-w-3xl">The syllabus covers the integration of $\sin$, $\cos$, and $\sec^2$. Remember the cycle of differentiation and apply it strictly in reverse.</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-3 gap-6 mb-12">
+                        <div class="bg-surface2 p-8 rounded-[2rem] shadow-premium border border-slate-800 text-center overflow-x-auto">
+                            <h4 class="font-bold text-white text-lg mb-4">Integrate Sine</h4>
+                            <div class="text-lg whitespace-nowrap font-serif text-slate-300">$$ \int \sin(ax+b) \, dx $$ $$ = -\frac{1}{a}\cos(ax+b) + c $$</div>
+                        </div>
+                        <div class="bg-surface2 p-8 rounded-[2rem] shadow-premium border border-slate-800 text-center overflow-x-auto">
+                            <h4 class="font-bold text-white text-lg mb-4">Integrate Cosine</h4>
+                            <div class="text-lg whitespace-nowrap font-serif text-slate-300">$$ \int \cos(ax+b) \, dx $$ $$ = \frac{1}{a}\sin(ax+b) + c $$</div>
+                        </div>
+                        <div class="bg-surface2 p-8 rounded-[2rem] shadow-premium border border-slate-800 text-center overflow-x-auto">
+                            <h4 class="font-bold text-white text-lg mb-4">Integrate Sec²</h4>
+                            <div class="text-lg whitespace-nowrap font-serif text-slate-300">$$ \int \sec^2(ax+b) \, dx $$ $$ = \frac{1}{a}\tan(ax+b) + c $$</div>
+                        </div>
+                    </div>
+
+                    <div id="qb-trig"></div>
+                </section>
+
+                <section id="exp" class="section-page">
+                    <div class="mb-10">
+                        <span class="text-xs font-bold tracking-widest text-primary uppercase bg-primary/10 px-3 py-1 rounded-full border border-primary/20">Section 5</span>
+                        <h2 class="text-4xl md:text-5xl font-extrabold text-white mt-6 mb-6 tracking-tight">Exponential Functions</h2>
+                        <p class="text-slate-300 text-lg leading-relaxed font-light max-w-3xl">The natural exponential function $e^x$ is highly unique because it is its own derivative.</p>
+                    </div>
+
+                    <div class="bg-surface2 rounded-[2rem] shadow-premium border border-slate-800 overflow-hidden mb-12">
+                        <div class="p-10 md:p-14 flex justify-center items-center overflow-x-auto bg-surface">
+                            <div class="text-3xl md:text-4xl text-white whitespace-nowrap font-serif font-bold tracking-tight">
+                                $$ \int e^{ax+b} \, dx = \frac{1}{a}e^{ax+b} + c $$
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="qb-exp"></div>
+                </section>
+
+                <section id="definite" class="section-page">
+                    <div class="mb-10">
+                        <span class="text-xs font-bold tracking-widest text-primary uppercase bg-primary/10 px-3 py-1 rounded-full border border-primary/20">Section 6</span>
+                        <h2 class="text-4xl md:text-5xl font-extrabold text-white mt-6 mb-6 tracking-tight">Definite Integrals</h2>
+                        <p class="text-slate-300 text-lg leading-relaxed font-light max-w-3xl">A definite integral computes the exact accumulation of a quantity between limits $a$ and $b$.</p>
+                    </div>
+
+                    <div class="bg-surface2 text-white rounded-[2rem] shadow-premium overflow-hidden mb-12 border border-slate-800">
+                        <div class="p-10 flex justify-center items-center overflow-x-auto bg-surface border-b border-slate-800">
+                            <div class="text-2xl md:text-4xl whitespace-nowrap font-serif font-bold text-primary">
+                                $$ \int_a^b f(x) \, dx = [F(x)]_a^b = F(b) - F(a) $$
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="qb-definite"></div>
+                </section>
+
+                <section id="areas" class="section-page">
+                    <div class="mb-10">
+                        <span class="text-xs font-bold tracking-widest text-primary uppercase bg-primary/10 px-3 py-1 rounded-full border border-primary/20">Section 7</span>
+                        <h2 class="text-4xl md:text-5xl font-extrabold text-white mt-6 mb-6 tracking-tight">Area Under Curves</h2>
+                        <p class="text-slate-300 text-lg leading-relaxed font-light max-w-3xl">The most significant geometric application of integration is finding exact areas of complex curved regions.</p>
+                    </div>
+
+                    <div id="qb-areas"></div>
+                </section>
+
+                <section id="kinematics" class="section-page">
+                    <div class="mb-10">
+                        <span class="text-xs font-bold tracking-widest text-primary uppercase bg-primary/10 px-3 py-1 rounded-full border border-primary/20">Section 8</span>
+                        <h2 class="text-4xl md:text-5xl font-extrabold text-white mt-6 mb-6 tracking-tight">Kinematics Applications</h2>
+                        <p class="text-slate-300 text-lg leading-relaxed font-light max-w-3xl">Calculus is the mathematical foundation of classical mechanics. Let's explore the motion simulation below.</p>
+                    </div>
+
+                    <div class="bg-surface2 border border-slate-800 rounded-[2.5rem] p-8 md:p-12 mb-12 shadow-premium">
+                        <h3 class="text-2xl font-bold text-white mb-4 tracking-tight flex items-center gap-3">
+                            <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Real-Time Kinematics Simulator ($s, v, a$)
+                        </h3>
+                        <p class="text-slate-300 text-sm mb-8 font-light">Customise the acceleration constant $a$ and initial conditions to watch velocity and displacement update in real time across the simulated timeline.</p>
+                        
+                        <div class="grid lg:grid-cols-3 gap-8 items-center">
+                            <div class="space-y-6 bg-surface p-6 rounded-2xl border border-slate-700">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Acceleration ($a$) constant: <span id="sim-a-val" class="text-primary font-mono">2.0</span> m/s²</label>
+                                    <input type="range" id="sim-a" min="-5" max="10" step="0.5" value="2" class="w-full accent-primary cursor-pointer" oninput="updateSimulation()">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Initial Velocity ($u$): <span id="sim-u-val" class="text-primary font-mono">1.0</span> m/s</label>
+                                    <input type="range" id="sim-u" min="-10" max="10" step="1" value="1" class="w-full accent-primary cursor-pointer" oninput="updateSimulation()">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Time ($t$): <span id="sim-t-val" class="text-primary font-mono">3.0</span> s</label>
+                                    <input type="range" id="sim-t" min="0" max="10" step="0.1" value="3" class="w-full accent-primary cursor-pointer" oninput="updateSimulation()">
+                                </div>
+                                <div class="pt-4 border-t border-slate-800 text-xs text-slate-400 space-y-1 font-mono">
+                                    <div>$v(t) = at + u$</div>
+                                    <div>$s(t) = \frac{1}{2}at^2 + ut + s_0$</div>
+                                </div>
+                            </div>
+
+                            <div class="lg:col-span-2 bg-black p-6 rounded-2xl border border-slate-800 flex flex-col justify-center items-center">
+                                <div class="w-full flex justify-between text-xs text-slate-400 mb-2 px-2 font-mono">
+                                    <span>Live Outputs:</span>
+                                    <span id="sim-time-display" class="text-primary font-bold">t = 3.0s</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4 w-full mb-6">
+                                    <div class="bg-surface p-4 rounded-xl border border-slate-800 text-center">
+                                        <div class="text-xs text-slate-400 uppercase tracking-wider mb-1">Velocity ($v$)</div>
+                                        <div id="out-v" class="text-2xl font-bold font-serif text-white">7.0 m/s</div>
+                                    </div>
+                                    <div class="bg-surface p-4 rounded-xl border border-slate-800 text-center">
+                                        <div class="text-xs text-slate-400 uppercase tracking-wider mb-1">Displacement ($s$)</div>
+                                        <div id="out-s" class="text-2xl font-bold font-serif text-primary">12.0 m</div>
+                                    </div>
+                                </div>
+                                <!-- Visual Particle Track -->
+                                <div class="w-full h-16 bg-surface rounded-xl relative overflow-hidden flex items-center px-4 border border-slate-800">
+                                    <div class="absolute inset-y-0 left-0 border-l border-dashed border-slate-700"></div>
+                                    <div id="sim-particle" class="w-6 h-6 rounded-full bg-primary shadow-lg shadow-primary/50 absolute transition-all duration-75 flex items-center justify-center text-[10px] font-bold text-black" style="left: 20%;">P</div>
+                                </div>
+                                <div class="w-full flex justify-between text-[10px] text-slate-500 mt-1 px-1">
+                                    <span>0m (Start)</span>
+                                    <span>50m</span>
+                                    <span>100m (Max)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-surface rounded-[2.5rem] p-10 md:p-14 mb-12 shadow-premium relative overflow-hidden flex justify-center border border-slate-800">
+                        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, #f59e0b 1px, transparent 0); background-size: 32px 32px;"></div>
+                        
+                        <!-- Fixed Horizontal Flow Layout Container -->
+                        <div class="flex flex-col md:flex-row items-center justify-between relative z-10 w-full gap-4 max-w-4xl">
+                            
+                            <!-- DISPLACEMENT -->
+                            <div class="text-center group">
+                                <div class="w-20 h-20 bg-surface2 border border-slate-700 rounded-[1.5rem] flex items-center justify-center font-serif text-4xl font-bold text-white shadow-lg mx-auto mb-3 transition-transform duration-300 group-hover:scale-105 group-hover:border-primary/50 group-hover:text-primary">s</div>
+                                <span class="text-slate-400 font-bold uppercase tracking-widest text-xs drop-shadow-md">Displacement</span>
+                            </div>
+                            
+                            <!-- TRANSITION 1 (s <-> v) Horizontally Displayed -->
+                            <div class="flex flex-col items-center justify-center gap-2">
+                                <div class="flex items-center gap-1 text-primary text-xs font-semibold">
+                                    <span>Integrate ($\int$)</span>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                                </div>
+                                <div class="flex items-center gap-1 text-slate-400 text-xs font-semibold">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                                    <span>Diff ($\frac{d}{dt}$)</span>
+                                </div>
+                            </div>
+
+                            <!-- VELOCITY -->
+                            <div class="text-center group">
+                                <div class="w-20 h-20 bg-surface2 border border-slate-700 rounded-[1.5rem] flex items-center justify-center font-serif text-4xl font-bold text-white shadow-lg mx-auto mb-3 transition-transform duration-300 group-hover:scale-105 group-hover:border-primary/50 group-hover:text-primary">v</div>
+                                <span class="text-slate-400 font-bold uppercase tracking-widest text-xs drop-shadow-md">Velocity</span>
+                            </div>
+                            
+                            <!-- TRANSITION 2 (v <-> a) Horizontally Displayed -->
+                            <div class="flex flex-col items-center justify-center gap-2">
+                                <div class="flex items-center gap-1 text-primary text-xs font-semibold">
+                                    <span>Integrate ($\int$)</span>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                                </div>
+                                <div class="flex items-center gap-1 text-slate-400 text-xs font-semibold">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                                    <span>Diff ($\frac{d}{dt}$)</span>
+                                </div>
+                            </div>
+
+                            <!-- ACCELERATION -->
+                            <div class="text-center group">
+                                <div class="w-20 h-20 bg-surface2 border border-slate-700 rounded-[1.5rem] flex items-center justify-center font-serif text-4xl font-bold text-white shadow-lg mx-auto mb-3 transition-transform duration-300 group-hover:scale-105 group-hover:border-primary/50 group-hover:text-primary">a</div>
+                                <span class="text-slate-400 font-bold uppercase tracking-widest text-xs drop-shadow-md">Acceleration</span>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div id="qb-kinematics"></div>
+                </section>
+
+                <section id="interactive" class="section-page">
+                    <div class="mb-10">
+                        <span class="text-xs font-bold tracking-widest text-primary uppercase bg-primary/10 px-3 py-1 rounded-full border border-primary/20">Section 9</span>
+                        <h2 class="text-4xl md:text-5xl font-extrabold text-white mt-6 mb-6 tracking-tight">Interactive Integration Grapher</h2>
+                        <p class="text-slate-300 text-lg leading-relaxed font-light max-w-3xl">Select your integration type using the hamburger menu on the right. Customize any value in the formula to instantly observe real-time graph updates with shaded areas.</p>
+                    </div>
+
+                    <div class="grid lg:grid-cols-4 gap-8 mb-12">
+                        <!-- Main Graph & Formula Card (Span 3) -->
+                        <div class="lg:col-span-3 bg-surface2 border border-slate-800 rounded-[2rem] p-6 md:p-8 shadow-premium">
+                            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b border-slate-800">
+                                <div>
+                                    <span id="active-integ-badge" class="text-xs font-bold uppercase tracking-wider text-primary bg-primary/10 px-2.5 py-1 rounded-md border border-primary/20">Polynomial Power</span>
+                                    <h3 id="active-integ-title" class="text-xl font-bold text-white mt-2">Power Function: $y = ax^n$</h3>
+                                </div>
+                                <div class="bg-surface px-4 py-2 rounded-xl border border-slate-700 font-serif text-primary text-lg" id="formula-display">
+                                    $\int ax^n dx$
+                                </div>
+                            </div>
+
+                            <!-- Dynamic Inputs Container -->
+                            <div id="input-controls-container" class="grid sm:grid-cols-3 gap-4 mb-6 bg-surface p-4 rounded-xl border border-slate-700">
+                                <!-- Populated dynamically by JS -->
+                            </div>
+
+                            <!-- Real-time SVG Canvas with Shaded Area -->
+                            <div class="relative w-full bg-black border border-slate-800 rounded-2xl overflow-hidden p-4 flex flex-col items-center">
+                                <svg id="dynamic-graph-svg" viewBox="0 0 500 260" class="w-full h-auto max-h-[340px]">
+                                    <!-- Grid lines & Axes -->
+                                    <g stroke="#1e293b" stroke-width="1">
+                                        <line x1="50" y1="30" x2="50" y2="230"/>
+                                        <line x1="100" y1="30" x2="100" y2="230"/>
+                                        <line x1="150" y1="30" x2="150" y2="230"/>
+                                        <line x1="200" y1="30" x2="200" y2="230"/>
+                                        <line x1="250" y1="30" x2="250" y2="230"/>
+                                        <line x1="300" y1="30" x2="300" y2="230"/>
+                                        <line x1="350" y1="30" x2="350" y2="230"/>
+                                        <line x1="400" y1="30" x2="400" y2="230"/>
+                                        <line x1="450" y1="30" x2="450" y2="230"/>
+
+                                        <line x1="30" y1="50" x2="480" y2="50"/>
+                                        <line x1="30" y1="90" x2="480" y2="90"/>
+                                        <line x1="30" y1="130" x2="480" y2="130"/>
+                                        <line x1="30" y1="170" x2="480" y2="170"/>
+                                        <line x1="30" y1="210" x2="480" y2="210"/>
+                                    </g>
+
+                                    <!-- Main Axes -->
+                                    <line x1="30" y1="130" x2="480" y2="130" stroke="#475569" stroke-width="2"/>
+                                    <line x1="250" y1="20" x2="250" y2="240" stroke="#475569" stroke-width="2"/>
+                                    
+                                    <!-- Shaded Area Path -->
+                                    <path id="svg-shaded-area" d="" fill="#f59e0b" fill-opacity="0.35"/>
+                                    
+                                    <!-- Curve Path -->
+                                    <path id="svg-curve" d="" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+
+                                    <!-- Limits Markers -->
+                                    <line id="svg-limit-a" x1="150" y1="30" x2="150" y2="230" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4"/>
+                                    <line id="svg-limit-b" x1="350" y1="30" x2="350" y2="230" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4"/>
+                                </svg>
+                                <div class="w-full flex justify-between items-center text-xs text-slate-400 mt-3 px-2 font-mono">
+                                    <span id="graph-status-text">Real-time Integration Value: 0.00</span>
+                                    <span class="text-primary font-bold">Shaded Area = Definite Integral Value</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Hamburger Integration Menu -->
+                        <div class="bg-surface2 border border-slate-800 rounded-[2rem] p-6 shadow-premium flex flex-col h-fit">
+                            <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800">
+                                <h4 class="font-bold text-white text-base flex items-center gap-2">
+                                    <svg class="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                                    Integration Type
+                                </h4>
+                                <span class="text-[10px] bg-primary/20 text-primary px-2 py-0.5 rounded font-bold">Menu</span>
+                            </div>
+                            <p class="text-xs text-slate-400 mb-4 font-light">Choose the integration category you wish to explore:</p>
+                            
+                            <div class="space-y-2.5" id="integration-menu-options">
+                                <button onclick="selectIntegrationType('power')" id="menu-btn-power" class="w-full text-left px-4 py-3 rounded-xl bg-primary text-black font-semibold text-sm transition-all shadow-sm flex items-center justify-between">
+                                    <span>Powers of x ($x^n$)</span>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                                </button>
+                                <button onclick="selectIntegrationType('reciprocal')" id="menu-btn-reciprocal" class="w-full text-left px-4 py-3 rounded-xl bg-surface text-slate-300 hover:text-white hover:bg-slate-800 font-medium text-sm transition-all border border-slate-700 flex items-center justify-between">
+                                    <span>Reciprocal ($\frac{1}{x}$)</span>
+                                    <svg class="w-4 h-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                                </button>
+                                <button onclick="selectIntegrationType('linear')" id="menu-btn-linear" class="w-full text-left px-4 py-3 rounded-xl bg-surface text-slate-300 hover:text-white hover:bg-slate-800 font-medium text-sm transition-all border border-slate-700 flex items-center justify-between">
+                                    <span>Linear Power ($(ax+b)^n$)</span>
+                                    <svg class="w-4 h-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                                </button>
+                                <button onclick="selectIntegrationType('trig')" id="menu-btn-trig" class="w-full text-left px-4 py-3 rounded-xl bg-surface text-slate-300 hover:text-white hover:bg-slate-800 font-medium text-sm transition-all border border-slate-700 flex items-center justify-between">
+                                    <span>Trigonometric ($\sin x$)</span>
+                                    <svg class="w-4 h-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                                </button>
+                                <button onclick="selectIntegrationType('exp')" id="menu-btn-exp" class="w-full text-left px-4 py-3 rounded-xl bg-surface text-slate-300 hover:text-white hover:bg-slate-800 font-medium text-sm transition-all border border-slate-700 flex items-center justify-between">
+                                    <span>Exponential ($e^{ax}$)</span>
+                                    <svg class="w-4 h-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        /**
+         * Database and question bank rendering engine (untouched to preserve 320 questions)
+         */
+        const db = {
+            home: {
+                easy: [
+                    ["If $\\frac{d}{dx}(x^4) = 4x^3$, find $\\int 4x^3 \\, dx$", "x^4 + c"], ["If $\\frac{d}{dx}(\\sin x) = \\cos x$, find $\\int \\cos x \\, dx$", "\\sin x + c"], ["If $f'(x) = 5$, find $\\int 5 \\, dx$", "5x + c"], ["If $y = e^{2x}$ and $\\frac{dy}{dx} = 2e^{2x}$, find $\\int 2e^{2x} \\, dx$", "e^{2x} + c"], ["What is the reverse differentiation of $3x^2$?", "x^3 + c"], ["What is the reverse differentiation of $\\frac{1}{x}$?", "\\ln|x| + c"], ["If $\\frac{d}{dx}(\\tan x) = \\sec^2 x$, find $\\int \\sec^2 x \\, dx$", "\\tan x + c"], ["Find $\\int 0 \\, dx$", "c"], ["If $f'(x) = x$, find $f(x)$", "\\frac{x^2}{2} + c"], ["What is the integral of a constant $k$?", "kx + c"]
+                ],
+                mid: [
+                    ["If $\\frac{d}{dx}(x^3) = 3x^2$, find $\\int x^2 \\, dx$", "\\frac{x^3}{3} + c"], ["If $\\frac{d}{dx}(e^{3x}) = 3e^{3x}$, find $\\int e^{3x} \\, dx$", "\\frac{e^{3x}}{3} + c"], ["If $\\frac{d}{dx}(\\sin 2x) = 2\\cos 2x$, find $\\int \\cos 2x \\, dx$", "\\frac{\\sin 2x}{2} + c"], ["Given $f'(x) = 2x$ and $f(0)=3$, find $f(x)$", "x^2 + 3"], ["Given $\\frac{dy}{dx} = 4x^3$ and $y=5$ when $x=1$, find $y$", "x^4 + 4"], ["Given $v = 3t^2$ and $s(0)=0$, find $s$", "t^3"], ["Evaluate $\\int \\frac{d}{dx}(x^5+2x) \\, dx$", "x^5 + 2x + c"], ["If $\\frac{d^2y}{dx^2} = 0$, what is the general form of $y$?", "Ax + B"], ["Given $f'(x) = e^x$, $f(0)=4$, find $f(x)$", "e^x + 3"], ["If $\\frac{d}{dx}(x\\ln x - x) = \\ln x$, find $\\int \\ln x \\, dx$", "x\\ln x - x + c"]
+                ],
+                hard: [
+                    ["Find the equation of the curve where $\\frac{dy}{dx}=2x-1$, passing through $(2,5)$", "y=x^2-x+3"], ["Given $f''(x)=6x$, $f'(0)=2, f(0)=1$, find $f(x)$", "x^3+2x+1"], ["A curve's gradient is $\\frac{1}{x^2}$, passing through $(1,4)$. Equation?", "y=-\\frac{1}{x}+5"], ["Find $y$ if $\\frac{dy}{dx} = \\cos x$ and $y(\\pi)=2$", "y=\\sin x + 2"], ["Given $\\frac{d}{dx}\\left(\\frac{x}{x+1}\\right) = \\frac{1}{(x+1)^2}$, evaluate $\\int_0^1 \\frac{1}{(x+1)^2} \\, dx$", "\\frac{1}{2}"], ["Given $f'(x) = e^{-x}$ and $f(0)=0$, find $f(1)$", "1 - e^{-1}"], ["If $\\frac{dy}{dx} = 3\\sqrt{x}$, curve passes $(4, 10)$, find $y$", "y = 2x^{\\frac{3}{2}} - 6"], ["Given $\\frac{d}{dx}(x^2e^x) = 2xe^x + x^2e^x$. Express $\\int x^2e^x \\, dx$", "x^2e^x - \\int 2xe^x \\, dx"], ["If $\\int_0^a 2x \\, dx = 16$ and $a>0$, find $a$", "4"], ["Explain why $\\int \\frac{1}{x} \\, dx = \\ln|x|$ requires a modulus sign.", "\\text{Because the domain of } \\ln \\text{ is strictly } x>0"]
+                ],
+                super: [
+                    ["Given $\\frac{d}{dx}(\\sin^2 x) = \\sin 2x$. Evaluate $\\int_0^{\\frac{\\pi}{4}} \\sin 2x \\, dx$", "\\frac{1}{2}"], ["Find the curve where $\\frac{d^2y}{dx^2} = -4\\sin 2x$, given $y(0)=0, y'(0)=2$", "y = \\sin 2x"], ["Given $\\frac{d}{dx}(x \\sin x) = \\sin x + x \\cos x$. Integrate $x \\cos x$.", "x\\sin x + \\cos x + c"], ["A curve has gradient $kx^2$. It passes $(0,2)$ and $(1,3)$. Find its equation.", "y = 3x^3 + 2"], ["Given $f'(x)=\\frac{2}{x}$ and $f(1)=3$. Find the exact value of $f(e)$", "5"], ["If $\\int_1^k (2x-1) \\, dx = 6$, where $k>1$. Find $k$.", "3"], ["Given $\\frac{d}{dx}(e^{x^2}) = 2xe^{x^2}$. Find $\\int x e^{x^2} \\, dx$", "\\frac{1}{2}e^{x^2} + c"], ["Briefly state the theorem that proves differentiating $\\int f(x) \\, dx$ gives $f(x)$", "\\text{The Fundamental Theorem of Calculus}"], ["Given $\\frac{dy}{dx} = 3x^2-4x$, turning point at $x=\\frac{4}{3}$. Find equation if minimum value is 0.", "y=x^3-2x^2+\\frac{32}{27}"], ["Find $f(x)$ if $f'''(x)=0$, given $f''(0)=2, f'(0)=1, f(0)=0$", "x^2 + x"]
+                ]
+            },
+            powers: {
+                easy: [
+                    ["$\\int x \\, dx$", "\\frac{x^2}{2} + c"], ["$\\int x^2 \\, dx$", "\\frac{x^3}{3} + c"], ["$\\int x^3 \\, dx$", "\\frac{x^4}{4} + c"], ["$\\int 3x^2 \\, dx$", "x^3 + c"], ["$\\int 5x^4 \\, dx$", "x^5 + c"], ["$\\int 2 \\, dx$", "2x + c"], ["$\\int -x \\, dx$", "-\\frac{x^2}{2} + c"], ["$\\int x^9 \\, dx$", "\\frac{x^{10}}{10} + c"], ["$\\int \\frac{1}{2}x^2 \\, dx$", "\\frac{x^3}{6} + c"], ["$\\int 7x^6 \\, dx$", "x^7 + c"]
+                ],
+                mid: [
+                    ["$\\int x^{-2} \\, dx$", "-\\frac{1}{x} + c"], ["$\\int x^{-3} \\, dx$", "-\\frac{1}{2x^2} + c"], ["$\\int \\sqrt{x} \\, dx$", "\\frac{2}{3}x^{\\frac{3}{2}} + c"], ["$\\int \\frac{1}{x^2} \\, dx$", "-\\frac{1}{x} + c"], ["$\\int x^{\\frac{1}{3}} \\, dx$", "\\frac{3}{4}x^{\\frac{4}{3}} + c"], ["$\\int (x^2+3x) \\, dx$", "\\frac{x^3}{3} + \\frac{3x^2}{2} + c"], ["$\\int (4x^3 - 2) \\, dx$", "x^4 - 2x + c"], ["$\\int \\frac{2}{\\sqrt{x}} \\, dx$", "4\\sqrt{x} + c"], ["$\\int (1-2x^2) \\, dx$", "x - \\frac{2x^3}{3} + c"], ["$\\int x^{-\\frac{1}{2}} \\, dx$", "2x^{\\frac{1}{2}} + c"]
+                ],
+                hard: [
+                    ["$\\int x(x+2) \\, dx$", "\\frac{x^3}{3} + x^2 + c"], ["$\\int (x-1)^2 \\, dx$", "\\frac{x^3}{3} - x^2 + x + c"], ["$\\int \\frac{x^3+x}{x^2} \\, dx$", "\\frac{x^2}{2} + \\ln|x| + c"], ["$\\int \\sqrt{x}(x-1) \\, dx$", "\\frac{2}{5}x^{\\frac{5}{2}} - \\frac{2}{3}x^{\\frac{3}{2}} + c"], ["$\\int (2x-3)(x+1) \\, dx$", "\\frac{2x^3}{3} - \\frac{x^2}{2} - 3x + c"], ["$\\int \\frac{2x^4-3}{x^2} \\, dx$", "\\frac{2x^3}{3} + \\frac{3}{x} + c"], ["$\\int \\left(x^2 - \\frac{1}{x^2}\\right) \\, dx$", "\\frac{x^3}{3} + \\frac{1}{x} + c"], ["$\\int \\frac{x^2+2x+1}{\\sqrt{x}} \\, dx$", "\\frac{2}{5}x^{\\frac{5}{2}} + \\frac{4}{3}x^{\\frac{3}{2}} + 2x^{\\frac{1}{2}} + c"], ["$\\int \\left(x + \\frac{1}{x}\\right)^2 \\, dx$", "\\frac{x^3}{3} + 2x - \\frac{1}{x} + c"], ["$\\int \\frac{x\\sqrt{x}+2}{x} \\, dx$", "\\frac{2}{3}x^{\\frac{3}{2}} + 2\\ln|x| + c"]
+                ],
+                super: [
+                    ["$\\int \\frac{(x^2-1)(x^2+1)}{x^2} \\, dx$", "\\frac{x^3}{3} + \\frac{1}{x} + c"], ["Find $y$ if $\\frac{dy}{dx}=\\frac{x^3-8}{x^2}$ and $y(2)=3$", "y=\\frac{x^2}{2}+\\frac{8}{x}-3"], ["$\\int \\left(\\sqrt{x}-\\frac{2}{\\sqrt{x}}\\right)^2 \\, dx$", "\\frac{x^2}{2} - 4x + 4\\ln|x| + c"], ["$\\int \\frac{(x+1)^3}{x} \\, dx$", "\\frac{x^3}{3} + \\frac{3x^2}{2} + 3x + \\ln|x| + c"], ["Curve $f''(x)=12x^2$, $f'(1)=2, f(-1)=0$. Find $f(x)$", "x^4-2x+1"], ["$\\int x^2(1-x)^2 \\, dx$", "\\frac{x^3}{3}-\\frac{x^4}{2}+\\frac{x^5}{5}+c"], ["$\\int \\frac{x^4+x^2-1}{x^3} \\, dx$", "\\frac{x^2}{2}+\\ln|x|+\\frac{1}{2x^2}+c"], ["Find $k$ if $\\int_1^k x^2 \\, dx = \\frac{26}{3}$", "3"], ["$\\int (x^a + x^{-a}) \\, dx$", "\\frac{x^{a+1}}{a+1}+\\frac{x^{-a+1}}{1-a}+c"], ["Given gradient $3\\sqrt{x} - \\frac{1}{\\sqrt{x}}$, passes $(4, 12)$, find Equation", "y=2x^{\\frac{3}{2}}-2x^{\\frac{1}{2}}"]
+                ]
+            },
+            reciprocals: {
+                easy: [
+                    ["$\\int \\frac{1}{x} \\, dx$", "\\ln|x| + c"], ["$\\int \\frac{2}{x} \\, dx$", "2\\ln|x| + c"], ["$\\int \\frac{5}{x} \\, dx$", "5\\ln|x| + c"], ["$\\int -\\frac{1}{x} \\, dx$", "-\\ln|x| + c"], ["$\\int \\frac{1}{2x} \\, dx$", "\\frac{1}{2}\\ln|x| + c"], ["$\\int \\frac{3}{4x} \\, dx$", "\\frac{3}{4}\\ln|x| + c"], ["$\\int -\\frac{2}{3x} \\, dx$", "-\\frac{2}{3}\\ln|x| + c"], ["$\\int \\frac{10}{x} \\, dx$", "10\\ln|x| + c"], ["$\\int \\frac{0.5}{x} \\, dx$", "0.5\\ln|x| + c"], ["$\\int \\frac{\\pi}{x} \\, dx$", "\\pi\\ln|x| + c"]
+                ],
+                mid: [
+                    ["$\\int \\frac{1}{x+1} \\, dx$", "\\ln|x+1| + c"], ["$\\int \\frac{1}{x-3} \\, dx$", "\\ln|x-3| + c"], ["$\\int \\frac{1}{2x+1} \\, dx$", "\\frac{1}{2}\\ln|2x+1| + c"], ["$\\int \\frac{4}{3x-2} \\, dx$", "\\frac{4}{3}\\ln|3x-2| + c"], ["$\\int \\frac{-2}{1-x} \\, dx$", "2\\ln|1-x| + c"], ["$\\int \\frac{3}{4-2x} \\, dx$", "-\\frac{3}{2}\\ln|4-2x| + c"], ["$\\int \\frac{5}{2x+3} \\, dx$", "\\frac{5}{2}\\ln|2x+3| + c"], ["$\\int \\frac{1}{5-x} \\, dx$", "-\\ln|5-x| + c"], ["$\\int \\frac{6}{3x+4} \\, dx$", "2\\ln|3x+4| + c"], ["$\\int \\frac{1}{\\frac{x}{2}+1} \\, dx$", "2\\ln|\\frac{x}{2}+1| + c"]
+                ],
+                hard: [
+                    ["$\\int \\frac{x+1}{x} \\, dx$", "x + \\ln|x| + c"], ["$\\int \\frac{2x-3}{x} \\, dx$", "2x - 3\\ln|x| + c"], ["$\\int \\frac{x^2+2}{x} \\, dx$", "\\frac{x^2}{2} + 2\\ln|x| + c"], ["$\\int \\frac{x^3-x+5}{x^2} \\, dx$", "\\frac{x^2}{2} - \\ln|x| - \\frac{5}{x} + c"], ["$\\int \\frac{4x^2+1}{2x} \\, dx$", "\\frac{x^2}{2} + \\frac{1}{2}\\ln|x| + c"], ["$\\int \\left(\\frac{2}{x} - \\frac{3}{x^2}\\right) \\, dx$", "2\\ln|x| + \\frac{3}{x} + c"], ["$\\int \\frac{x-1}{3x} \\, dx$", "\\frac{1}{3}x - \\frac{1}{3}\\ln|x| + c"], ["$\\int \\frac{x^2+x+1}{x} \\, dx$", "\\frac{x^2}{2} + x + \\ln|x| + c"], ["$\\int \\frac{3-2x}{4x} \\, dx$", "\\frac{3}{4}\\ln|x| - \\frac{1}{2}x + c"], ["$\\int \\frac{5x^3-2x}{x^2} \\, dx$", "\\frac{5x^2}{2} - 2\\ln|x| + c"]
+                ],
+                super: [
+                    ["Gradient $\\frac{x^2+1}{x}$, passes $(1, 2)$. Eq?", "y = \\frac{x^2}{2}+\\ln|x|+1.5"], ["$\\int \\frac{x^2-1}{x+1} \\, dx$", "\\frac{x^2}{2}-x+c"], ["Evaluate $\\int_1^2 \\left(\\frac{1}{x} + \\frac{1}{x^2}\\right) \\, dx$", "\\ln 2 + 0.5"], ["$\\int \\frac{e^{2x}+e^x}{e^x} \\, dx$", "e^x + x + c"], ["Given $f'(x)=\\frac{2}{2x-1}, f(1)=0$, find $f(2)$", "\\ln 3"], ["$\\int \\frac{x^4-16}{x-2} \\, dx$", "\\frac{x^4}{4}+\\frac{2x^3}{3}+2x^2+8x+c"], ["Find $k$ if $\\int_1^k \\frac{2}{x} \\, dx = 2$", "e"], ["$\\int \\frac{(x+1)^2}{2x} \\, dx$", "\\frac{x^2}{4}+x+\\frac{1}{2}\\ln|x|+c"], ["Given velocity $v = \\frac{1}{t+1}, s(0)=0$, find $s(3)$", "\\ln 4"], ["$\\int \\left(\\sqrt{x}+\\frac{1}{\\sqrt{x}}\\right)^2 \\, dx$", "\\frac{x^2}{2}+2x+\\ln|x|+c"]
+                ]
+            },
+            linear: {
+                easy: [
+                    ["$\\int (x+1)^2 \\, dx$", "\\frac{(x+1)^3}{3}+c"], ["$\\int (x-2)^3 \\, dx$", "\\frac{(x-2)^4}{4}+c"], ["$\\int (2x+1)^2 \\, dx$", "\\frac{(2x+1)^3}{6}+c"], ["$\\int (3x-1)^4 \\, dx$", "\\frac{(3x-1)^5}{15}+c"], ["$\\int (4x+5)^2 \\, dx$", "\\frac{(4x+5)^3}{12}+c"], ["$\\int \\left(\\frac{x}{2}+1\\right)^2 \\, dx$", "\\frac{2(\\frac{x}{2}+1)^3}{3}+c"], ["$\\int (5x-2)^3 \\, dx$", "\\frac{(5x-2)^4}{20}+c"], ["$\\int (3-x)^2 \\, dx$", "-\\frac{(3-x)^3}{3}+c"], ["$\\int (2-3x)^3 \\, dx$", "-\\frac{(2-3x)^4}{12}+c"], ["$\\int 4(2x+1)^3 \\, dx$", "\\frac{(2x+1)^4}{2}+c"]
+                ],
+                mid: [
+                    ["$\\int \\sqrt{x+2} \\, dx$", "\\frac{2}{3}(x+2)^{\\frac{3}{2}}+c"], ["$\\int \\frac{1}{(x-1)^2} \\, dx$", "-\\frac{1}{x-1}+c"], ["$\\int \\frac{1}{(2x+1)^2} \\, dx$", "-\\frac{1}{2(2x+1)}+c"], ["$\\int \\sqrt{2x-3} \\, dx$", "\\frac{1}{3}(2x-3)^{\\frac{3}{2}}+c"], ["$\\int \\frac{4}{(3x+1)^2} \\, dx$", "-\\frac{4}{3(3x+1)}+c"], ["$\\int (1-2x)^{-3} \\, dx$", "\\frac{1}{4(1-2x)^2}+c"], ["$\\int \\frac{3}{\\sqrt{2x+5}} \\, dx$", "3\\sqrt{2x+5}+c"], ["$\\int 5(4x-1)^{\\frac{3}{2}} \\, dx$", "\\frac{1}{2}(4x-1)^{\\frac{5}{2}}+c"], ["$\\int \\frac{1}{(3-x)^4} \\, dx$", "\\frac{1}{3(3-x)^3}+c"], ["$\\int \\left(\\frac{x}{3} - 1\\right)^4 \\, dx$", "\\frac{3(\\frac{x}{3}-1)^5}{5}+c"]
+                ],
+                hard: [
+                    ["$\\int \\frac{2}{\\sqrt{1-4x}} \\, dx$", "-\\sqrt{1-4x}+c"], ["$\\int 6(3x+2)^{-4} \\, dx$", "-\\frac{2}{3(3x+2)^3}+c"], ["$\\int \\frac{-5}{(2-5x)^2} \\, dx$", "-\\frac{1}{2-5x}+c"], ["$\\int \\sqrt[3]{2x+1} \\, dx$", "\\frac{3}{8}(2x+1)^{\\frac{4}{3}}+c"], ["$\\int \\frac{1}{\\sqrt[3]{3x-2}} \\, dx$", "\\frac{1}{2}(3x-2)^{\\frac{2}{3}}+c"], ["Evaluate $\\int_0^1 (2x+1)^3 \\, dx$", "10"], ["$\\int \\frac{3x+3}{\\sqrt{x+1}} \\, dx$", "2(x+1)^{\\frac{3}{2}}+c"], ["Gradient $3(2x-1)^2$, passes $(1,2)$, find equation.", "y=\\frac{(2x-1)^3}{2}+1.5"], ["$\\int \\frac{4}{\\left(1-\\frac{x}{2}\\right)^2} \\, dx$", "\\frac{8}{1-\\frac{x}{2}}+c"], ["Evaluate $\\int_0^4 \\frac{1}{\\sqrt{2x+1}} \\, dx$", "2"]
+                ],
+                super: [
+                    ["$\\int x(x+1)^5 \\, dx$", "\\frac{(x+1)^7}{7}-\\frac{(x+1)^6}{6}+c"], ["Evaluate $\\int_0^2 x\\sqrt{2x^2+1} \\, dx$", "\\frac{13}{3}"], ["$\\int \\frac{x}{\\sqrt{x+2}} \\, dx$", "\\frac{2}{3}(x+2)^{\\frac{3}{2}}-4(x+2)^{\\frac{1}{2}}+c"], ["$\\frac{d^2y}{dx^2}=(x-1)^{-3}, y'(2)=0, y(2)=1$. Find $y$", "-\\frac{1}{2(x-1)}+\\frac{x}{2}+\\frac{1}{2}"], ["Evaluate $\\int_{-1}^0 \\frac{3}{(1-2x)^3} \\, dx$", "\\frac{2}{3}"], ["Velocity $v=\\frac{1}{\\sqrt{3t+1}}, s(0)=2$. Find $s(8)$", "\\frac{14}{3}"], ["$\\int \\frac{2x+5}{(x+2)^2} \\, dx$", "2\\ln|x+2|-\\frac{1}{x+2}+c"], ["$\\int (x+1)\\sqrt{x+1} \\, dx$", "\\frac{2}{5}(x+1)^{\\frac{5}{2}}+c"], ["Find positive $k$ if $\\int_0^k \\frac{1}{(2x+1)^2} \\, dx = 0.4$", "2"], ["$\\int x(2x-1)^4 \\, dx$", "\\frac{(2x-1)^6}{24}+\\frac{(2x-1)^5}{20}+c"]
+                ]
+            },
+            trig: {
+                easy: [
+                    ["$\\int \\sin x \\, dx$", "-\\cos x + c"], ["$\\int \\cos x \\, dx$", "\\sin x + c"], ["$\\int \\sec^2 x \\, dx$", "\\tan x + c"], ["$\\int 2\\sin x \\, dx$", "-2\\cos x + c"], ["$\\int -3\\cos x \\, dx$", "-3\\sin x + c"], ["$\\int \\sin 2x \\, dx$", "-\\frac{1}{2}\\cos 2x + c"], ["$\\int \\cos 3x \\, dx$", "\\frac{1}{3}\\sin 3x + c"], ["$\\int \\sec^2 4x \\, dx$", "\\frac{1}{4}\\tan 4x + c"], ["$\\int \\sin\\left(\\frac{x}{2}\\right) \\, dx$", "-2\\cos\\left(\\frac{x}{2}\\right) + c"], ["$\\int 5\\sec^2 x \\, dx$", "5\\tan x + c"]
+                ],
+                mid: [
+                    ["$\\int \\cos(2x+1) \\, dx$", "\\frac{1}{2}\\sin(2x+1) + c"], ["$\\int 3\\sin(4x-\\pi) \\, dx$", "-\\frac{3}{4}\\cos(4x-\\pi) + c"], ["$\\int -2\\sec^2(3x) \\, dx$", "-\\frac{2}{3}\\tan 3x + c"], ["$\\int \\sin(1-2x) \\, dx$", "\\frac{1}{2}\\cos(1-2x) + c"], ["$\\int \\cos\\left(\\frac{x}{3}\\right) \\, dx$", "3\\sin\\left(\\frac{x}{3}\\right) + c"], ["$\\int 4\\sec^2\\left(\\frac{x}{2}+1\\right) \\, dx$", "8\\tan\\left(\\frac{x}{2}+1\\right) + c"], ["$\\int (\\sin 2x + \\cos 3x) \\, dx$", "-\\frac{1}{2}\\cos 2x + \\frac{1}{3}\\sin 3x + c"], ["$\\int 2\\cos(3-x) \\, dx$", "-2\\sin(3-x) + c"], ["$\\int (x + \\sec^2 2x) \\, dx$", "\\frac{x^2}{2} + \\frac{1}{2}\\tan 2x + c"], ["$\\int 6\\sin\\left(\\frac{3x}{2}\\right) \\, dx$", "-4\\cos\\left(\\frac{3x}{2}\\right) + c"]
+                ],
+                hard: [
+                    ["Evaluate $\\int_0^{\\frac{\\pi}{2}} \\sin x \\, dx$", "1"], ["Evaluate $\\int_0^{\\frac{\\pi}{4}} \\sec^2 x \\, dx$", "1"], ["Evaluate $\\int_0^{\\frac{\\pi}{6}} \\cos 3x \\, dx$", "\\frac{1}{3}"], ["$\\int \\left(\\frac{1}{\\cos^2 2x}\\right) \\, dx$", "\\frac{1}{2}\\tan 2x + c"], ["$\\int \\cos^2 x \\, dx$", "\\frac{1}{2}x + \\frac{1}{4}\\sin 2x + c"], ["$\\int \\sin^2 x \\, dx$", "\\frac{1}{2}x - \\frac{1}{4}\\sin 2x + c"], ["$\\int (\\tan^2 x) \\, dx$", "\\tan x - x + c"], ["Gradient $2\\sin 2x$, passes $\\left(\\frac{\\pi}{4}, 2\\right)$.", "y = -\\cos 2x + 2"], ["Evaluate $\\int_{-\\frac{\\pi}{4}}^{\\frac{\\pi}{4}} (1+\\sec^2 x) \\, dx$", "\\frac{\\pi}{2} + 2"], ["$\\int \\frac{\\sin 2x}{\\cos x} \\, dx$", "-2\\cos x + c"]
+                ],
+                super: [
+                    ["Given $\\frac{d}{dx}(x\\cos x)$, find $\\int x\\sin x \\, dx$", "\\sin x - x\\cos x + c"], ["$\\int \\cos^2 3x \\, dx$", "\\frac{1}{2}x + \\frac{1}{12}\\sin 6x + c"], ["$\\int (\\sin x + \\cos x)^2 \\, dx$", "x - \\frac{1}{2}\\cos 2x + c"], ["Evaluate $\\int_0^{\\frac{\\pi}{3}} \\tan^2 x \\, dx$", "\\sqrt{3} - \\frac{\\pi}{3}"], ["Particle $v = 3\\cos\\left(\\frac{t}{2}\\right)$, $s(0)=0$. Find $s(\\pi)$", "6"], ["$\\int \\cos^4 x \\, dx$", "\\frac{3x}{8}+\\frac{\\sin 2x}{4}+\\frac{\\sin 4x}{32}+c"], ["Given $f''(x) = -\\sin x, f(0)=1, f(\\pi)=1+\\pi$", "\\sin x + x + 1"], ["$\\int \\frac{1-\\sin^2 x}{\\cos^2 x} \\, dx$", "x+c"], ["$\\int (1+\\tan^2 3x) \\, dx$", "\\frac{1}{3}\\tan 3x + c"], ["Find exact area under $y=\\sin 2x$ from $0$ to $\\frac{\\pi}{2}$", "1"]
+                ]
+            },
+            exp: {
+                easy: [
+                    ["$\\int e^x \\, dx$", "e^x + c"], ["$\\int 2e^x \\, dx$", "2e^x + c"], ["$\\int e^{2x} \\, dx$", "\\frac{1}{2}e^{2x} + c"], ["$\\int e^{3x} \\, dx$", "\\frac{1}{3}e^{3x} + c"], ["$\\int -e^x \\, dx$", "-e^x + c"], ["$\\int e^{-x} \\, dx$", "-e^{-x} + c"], ["$\\int 4e^{0.5x} \\, dx$", "8e^{0.5x} + c"], ["$\\int e^{\\frac{x}{3}} \\, dx$", "3e^{\\frac{x}{3}} + c"], ["$\\int -3e^{-2x} \\, dx$", "\\frac{3}{2}e^{-2x} + c"], ["$\\int 5e^{4x} \\, dx$", "\\frac{5}{4}e^{4x} + c"]
+                ],
+                mid: [
+                    ["$\\int e^{2x+1} \\, dx$", "\\frac{1}{2}e^{2x+1} + c"], ["$\\int e^{3x-2} \\, dx$", "\\frac{1}{3}e^{3x-2} + c"], ["$\\int e^{1-x} \\, dx$", "-e^{1-x} + c"], ["$\\int 2e^{4x+3} \\, dx$", "\\frac{1}{2}e^{4x+3} + c"], ["$\\int \\frac{1}{e^x} \\, dx$", "-e^{-x} + c"], ["$\\int \\frac{3}{e^{2x}} \\, dx$", "-\\frac{3}{2}e^{-2x} + c"], ["$\\int e^{\\frac{x}{2} - 1} \\, dx$", "2e^{\\frac{x}{2} - 1} + c"], ["$\\int (e^x + e^{-x}) \\, dx$", "e^x - e^{-x} + c"], ["$\\int \\frac{e^{3x}}{2} \\, dx$", "\\frac{1}{6}e^{3x} + c"], ["$\\int -e^{2-5x} \\, dx$", "\\frac{1}{5}e^{2-5x} + c"]
+                ],
+                hard: [
+                    ["$\\int \\frac{e^{2x}+1}{e^x} \\, dx$", "e^x - e^{-x} + c"], ["$\\int (e^x + 1)^2 \\, dx$", "\\frac{1}{2}e^{2x} + 2e^x + x + c"], ["$\\int \\frac{e^{3x}-e^x}{e^{2x}} \\, dx$", "e^x + e^{-x} + c"], ["Evaluate $\\int_0^1 e^{2x} \\, dx$", "\\frac{e^2-1}{2}"], ["Gradient $2e^{\\frac{x}{2}}$, passes $(0, 5)$", "y=4e^{\\frac{x}{2}}+1"], ["$\\int (x + e^{-2x}) \\, dx$", "\\frac{x^2}{2} - \\frac{1}{2}e^{-2x} + c"], ["$\\int e^x(1+e^x) \\, dx$", "e^x + \\frac{1}{2}e^{2x} + c"], ["Evaluate $\\int_{-1}^1 e^{-x} \\, dx$", "e - \\frac{1}{e}"], ["$\\int \\frac{e^{x+2}}{e^{2x}} \\, dx$", "-e^{2-x} + c"], ["Velocity $v = 3e^{-t}, s(0)=0$. Find $s(2)$", "3(1-e^{-2})"]
+                ],
+                super: [
+                    ["Given $\\frac{d}{dx}(xe^x)$, integrate $xe^x$", "xe^x - e^x + c"], ["Evaluate $\\int_0^{\\ln 2} (e^x + e^{-x}) \\, dx$", "1.5"], ["$\\int \\frac{(e^x-1)(e^x+1)}{e^x} \\, dx$", "e^x + e^{-x} + c"], ["$\\frac{d^2y}{dx^2}=e^{2x}, y(0)=1, y'(0)=\\frac{1}{2}$", "y=\\frac{1}{4}e^{2x}+\\frac{3}{4}"], ["Evaluate $\\int_1^3 e^{x-1} \\, dx$", "e^2-1"]
+                ]
+            },
+            definite: {
+                easy: [["$\\int_0^2 3x^2 \\, dx$", "8"], ["$\\int_1^3 2x \\, dx$", "8"], ["$\\int_0^1 4x^3 \\, dx$", "1"], ["$\\int_{-1}^2 5 \\, dx$", "15"], ["$\\int_0^{\\pi} \\sin x \\, dx$", "2"]],
+                mid: [["$\\int_1^4 \\frac{1}{x} \\, dx$", "\\ln 4"], ["$\\int_0^1 e^{2x} \\, dx$", "\\frac{e^2-1}{2}"], ["$\\int_0^{\\frac{\\pi}{2}} \\cos x \\, dx$", "1"], ["$\\int_1^3 (2x+1) \\, dx$", "10"], ["$\\int_0^2 (x^2-x) \\, dx$", "\\frac{2}{3}"]],
+                hard: [["$\\int_1^9 \\frac{1}{\\sqrt{x}} \\, dx$", "4"], ["$\\int_0^1 \\frac{1}{x+1} \\, dx$", "\\ln 2"], ["$\\int_0^{\\frac{\\pi}{4}} \\sec^2 x \\, dx$", "1"], ["$\\int_{-2}^2 (x^3+x) \\, dx$", "0"], ["$\\int_1^2 \\left(x+\\frac{1}{x}\\right) \\, dx$", "1.5 + \\ln 2"]],
+                super: [["$\\int_0^1 x e^{x^2} \\, dx$", "\\frac{e-1}{2}"], ["$\\int_0^{\\frac{\\pi}{2}} \\cos^2 x \\, dx$", "\\frac{\\pi}{4}"], ["$\\int_1^e \\frac{\\ln x}{x} \\, dx$", "0.5"], ["$\\int_0^3 \\sqrt{x+1} \\, dx$", "\\frac{14}{3}"], ["$\\int_{-\\frac{\\pi}{2}}^{\\frac{\\pi}{2}} \\sin^3 x \\, dx$", "0"]]
+            },
+            areas: {
+                easy: [["Area under $y=x^2$ from $x=0$ to $3$", "9"], ["Area under $y=2x$ from $x=1$ to $4$", "15"], ["Area under $y=4$ from $x=0$ to $5$", "20"], ["Area under $y=3x^2$ from $x=0$ to $2$", "8"], ["Area under $y=e^x$ from $x=0$ to $1$", "e-1"]],
+                mid: [["Area under $y=\\frac{1}{x}$ from $x=1$ to $e$", "1"], ["Area bounded by $y=x(3-x)$ and x-axis", "4.5"], ["Area under $y=\\sin x$ from $0$ to $\\pi$", "2"], ["Area between $y=x^2$ and $y=x$", "\\frac{1}{6}"], ["Area under $y=\\sqrt{x}$ from $0$ to $4$", "\\frac{16}{3}"]],
+                hard: [["Area bounded by $y=4-x^2$ and x-axis", "\\frac{32}{3}"], ["Area between $y=x^2$ and $y=2x-x^2$", "\\frac{1}{3}"], ["Area bounded by $y=e^{2x}$, $x=0, x=\\ln 2, y=0$", "1.5"], ["Area under $y=\\frac{1}{2x+1}$ from $0$ to $1$", "\\frac{1}{2}\\ln 3"], ["Area enclosed by $y=x^3-4x$ for $x \\ge 0$", "4"]],
+                super: [["Area between $y=\\sin x$ and $y=\\cos x$ from $0$ to $\\frac{\\pi}{4}$", "\\sqrt{2}-1"], ["Area bounded by $y=x^3$ and line $y=x$", "0.5"], ["Area enclosed by $y=x(x-2)(x-4)$", "8"], ["Area under $y=\\sec^2 x$ from $0$ to $\\frac{\\pi}{4}$", "1"], ["Area between $y=e^x$ and $y=e^{-x}$ from $0$ to $1$", "e + \\frac{1}{e} - 2"]]
+            },
+            kinematics: {
+                easy: [["$v = 3t^2, s(0)=0$. Find $s(2)$", "8"], ["$a = 4, u=0, t=3$. Find $v$", "12"], ["$v = 5, t=4$. Find distance", "20"], ["$a = 2t, u=1, t=2$. Find $v$", "9"], ["$v = 2t+3, s(0)=1$. Find $s$ at $t=2$", "11"]],
+                mid: [["$a = 6t-2, v(0)=3, s(0)=0$. Find $s(2)$", "10"], ["$v = \\cos t, s(0)=0$. Find $s$ at $t=\\frac{\\pi}{2}$", "1"], ["Particle starts from rest, $a=3\\sqrt{t}$. Find $v$ at $t=4$", "16"], ["$v = e^{2t}, s(0)=0$. Find $s$ at $t=\\ln 2$", "1.5"], ["$a = 10-2t$. Find time when velocity is max ($a=0$)", "5"]]
+            }
+        };
+
+        function navigateTo(pageId) {
+            document.querySelectorAll('.section-page').forEach(page => page.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = "nav-btn w-full text-left px-4 py-3 rounded-2xl transition-all duration-300 font-medium text-slate-400 hover:bg-surface hover:text-primary mb-1 active:scale-95";
+            });
+
+            const targetPage = document.getElementById(pageId);
+            const targetBtn = document.getElementById('nav-' + pageId);
+
+            if (targetPage) targetPage.classList.add('active');
+            if (targetBtn) {
+                targetBtn.className = "nav-btn w-full text-left px-4 py-3.5 rounded-2xl transition-all duration-300 font-medium bg-primary/15 text-primary shadow-sm border border-primary/30 mb-2 flex items-center gap-3 hover:shadow-md active:scale-95";
+            }
+
+            // Close mobile menu if open
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            if (!sidebar.classList.contains('-translate-x-full')) {
+                toggleMenu();
+            }
+
+            document.getElementById('main-content').scrollTo({ top: 0, behavior: 'smooth' });
+            if (window.MathJax) {
+                setTimeout(() => MathJax.typesetPromise(), 100);
+            }
+        }
+
+        function toggleMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobile-overlay');
+            const menuIcon = document.getElementById('menu-icon');
+            
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+            setTimeout(() => overlay.classList.toggle('opacity-0'), 10);
+        }
+
+        let currentIntegType = 'power';
+        const interactiveConfig = {
+            power: {
+                title: "Polynomial Power: $y = ax^n$",
+                badge: "Polynomial Integration",
+                formula: "$$\\int ax^n dx = \\frac{a x^{n+1}}{n+1} + c$$",
+                inputs: [
+                    { id: 'p-a', label: 'Coefficient (a)', min: -10, max: 10, step: 0.5, val: 2 },
+                    { id: 'p-n', label: 'Power (n)', min: -3, max: 4, step: 1, val: 2 },
+                    { id: 'p-limit', label: 'Upper Limit (b)', min: 0.5, max: 5, step: 0.1, val: 2 }
+                ],
+                compute: (inputs, x) => inputs.a * Math.pow(x, inputs.n),
+                integralVal: (inputs) => (inputs.a * Math.pow(inputs.limit, inputs.n + 1)) / (inputs.n + 1)
+            },
+            reciprocal: {
+                title: "Reciprocal Function: $y = \\frac{a}{x}$",
+                badge: "Logarithmic Integration",
+                formula: "$$\\int \\frac{a}{x} dx = a \\ln|x| + c$$",
+                inputs: [
+                    { id: 'r-a', label: 'Coefficient (a)', min: -5, max: 5, step: 0.5, val: 1 },
+                    { id: 'r-limit', label: 'Upper Limit (b)', min: 1, max: 5, step: 0.1, val: 2.7 }
+                ],
+                compute: (inputs, x) => x === 0 ? 0 : inputs.a / x,
+                integralVal: (inputs) => inputs.a * Math.log(inputs.limit)
+            },
+            linear: {
+                title: "Linear Bracket: $y = (ax+b)^n$",
+                badge: "Linear Chain Rule",
+                formula: "$$\\int (ax+b)^n dx = \\frac{(ax+b)^{n+1}}{a(n+1)}$$",
+                inputs: [
+                    { id: 'l-a', label: 'Inner Coeff (a)', min: 1, max: 5, step: 1, val: 1 },
+                    { id: 'l-n', label: 'Power (n)', min: 1, max: 3, step: 1, val: 1 },
+                    { id: 'l-limit', label: 'Upper Limit (b)', min: 0, max: 3, step: 0.1, val: 1.5 }
+                ],
+                compute: (inputs, x) => Math.pow(inputs.a * x + 1, inputs.n),
+                integralVal: (inputs) => {
+                    const a = inputs.a, n = inputs.n, b = inputs.limit;
+                    return (Math.pow(a * b + 1, n + 1) - Math.pow(1, n + 1)) / (a * (n + 1));
+                }
+            },
+            trig: {
+                title: "Trigonometric: $y = a\\sin(bx)$",
+                badge: "Trigonometric Integration",
+                formula: "$$\\int a\\sin(bx) dx = -\\frac{a}{b}\\cos(bx) + c$$",
+                inputs: [
+                    { id: 't-a', label: 'Amplitude (a)', min: -5, max: 5, step: 0.5, val: 2 },
+                    { id: 't-b', label: 'Frequency (b)', min: 0.5, max: 3, step: 0.5, val: 1 },
+                    { id: 't-limit', label: 'Upper Limit (b)', min: 0.5, max: 3.14, step: 0.1, val: 1.57 }
+                ],
+                compute: (inputs, x) => inputs.a * Math.sin(inputs.b * x),
+                integralVal: (inputs) => {
+                    const a = inputs.a, b = inputs.b, lim = inputs.limit;
+                    return (-a / b) * Math.cos(b * lim) - (-a / b) * Math.cos(0);
+                }
+            },
+            exp: {
+                title: "Exponential: $y = e^{ax}$",
+                badge: "Exponential Integration",
+                formula: "$$\\int e^{ax} dx = \\frac{1}{a}e^{ax} + c$$",
+                inputs: [
+                    { id: 'e-a', label: 'Exponent Coeff (a)', min: 0.5, max: 3, step: 0.5, val: 1 },
+                    { id: 'e-limit', label: 'Upper Limit (b)', min: 0.1, max: 2, step: 0.1, val: 1 }
+                ],
+                compute: (inputs, x) => Math.exp(inputs.a * x),
+                integralVal: (inputs) => (Math.exp(inputs.a * inputs.limit) - 1) / inputs.a
+            }
+        };
+
+        function selectIntegrationType(type) {
+            currentIntegType = type;
+            // Update menu button highlights
+            ['power', 'reciprocal', 'linear', 'trig', 'exp'].forEach(t => {
+                const btn = document.getElementById('menu-btn-' + t);
+                if (t === type) {
+                    btn.className = "w-full text-left px-4 py-3 rounded-xl bg-primary text-black font-semibold text-sm transition-all shadow-sm flex items-center justify-between";
+                } else {
+                    btn.className = "w-full text-left px-4 py-3 rounded-xl bg-surface text-slate-300 hover:text-white hover:bg-slate-800 font-medium text-sm transition-all border border-slate-700 flex items-center justify-between";
+                }
+            });
+
+            const config = interactiveConfig[type];
+            document.getElementById('active-integ-badge').textContent = config.badge;
+            document.getElementById('active-integ-title').innerHTML = config.title;
+            document.getElementById('formula-display').innerHTML = config.formula;
+
+            // Build Inputs
+            const container = document.getElementById('input-controls-container');
+            container.innerHTML = '';
+            config.inputs.forEach(inp => {
+                const div = document.createElement('div');
+                div.innerHTML = `
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">${inp.label}: <span id="val-${inp.id}" class="text-primary font-mono">${inp.val}</span></label>
+                    <input type="range" id="${inp.id}" min="${inp.min}" max="${inp.max}" step="${inp.step}" value="${inp.val}" class="w-full accent-primary cursor-pointer" oninput="renderInteractiveGraph()">
+                `;
+                container.appendChild(div);
+            });
+
+            if (window.MathJax) MathJax.typesetPromise();
+            renderInteractiveGraph();
+        }
+
+        function renderInteractiveGraph() {
+            const config = interactiveConfig[currentIntegType];
+            const inputs = {};
+            config.inputs.forEach(inp => {
+                const el = document.getElementById(inp.id);
+                if (el) {
+                    inputs[inp.id.split('-')[1] === 'limit' ? 'limit' : inp.id.split('-')[1]] = parseFloat(el.value);
+                    const valSpan = document.getElementById('val-' + inp.id);
+                    if (valSpan) valSpan.textContent = el.value;
+                }
+            });
+
+            // SVG dimensions: width 500, height 260. Origin at (250, 130) roughly. Scale factor: x -> 50px per unit, y -> 30px per unit
+            const scaleX = 60;
+            const scaleY = 25;
+            const originX = 250;
+            const originY = 130;
+
+            let curvePathD = "";
+            let shadedPathD = `M ${originX} ${originY} `;
+
+            let xMin = -3.5, xMax = 3.5;
+            let step = 0.05;
+
+            // Build curve and shaded area
+            for (let x = xMin; x <= xMax; x += step) {
+                let y = 0;
+                try {
+                    y = config.compute(inputs, x);
+                } catch(e) { y = 0; }
+                if (isNaN(y) || !isFinite(y)) y = 0;
+
+                const svgX = originX + (x * scaleX);
+                const svgY = originY - (y * scaleY);
+
+                if (x === xMin) {
+                    curvePathD += `M ${svgX} ${svgY} `;
+                } else {
+                    curvePathD += `L ${svgX} ${svgY} `;
+                }
+            }
+
+            // Shaded area between 0 and limit (b)
+            const limitB = inputs.limit || 2;
+            shadedPathD = `M ${originX} ${originY} `;
+            for (let x = 0; x <= limitB; x += step) {
+                let y = config.compute(inputs, x);
+                if (isNaN(y) || !isFinite(y)) y = 0;
+                const svgX = originX + (x * scaleX);
+                const svgY = originY - (y * scaleY);
+                shadedPathD += `L ${svgX} ${svgY} `;
+            }
+            shadedPathD += `L ${originX + (limitB * scaleX)} ${originY} Z`;
+
+            document.getElementById('svg-curve').setAttribute('d', curvePathD);
+            document.getElementById('svg-shaded-area').setAttribute('d', shadedPathD);
+
+            // Update limit line position
+            const limitLine = document.getElementById('svg-limit-b');
+            const limitSvgX = originX + (limitB * scaleX);
+            limitLine.setAttribute('x1', limitSvgX);
+            limitLine.setAttribute('x2', limitSvgX);
+
+            // Compute integral value for status display
+            let intVal = 0;
+            try {
+                intVal = config.integralVal(inputs);
+            } catch(e) { intVal = 0; }
+
+            document.getElementById('graph-status-text').textContent = `Definite Integral Value (0 to ${limitB.toFixed(1)}): ${intVal.toFixed(3)}`;
+        }
+
+        function updateSimulation() {
+            const a = parseFloat(document.getElementById('sim-a').value);
+            const u = parseFloat(document.getElementById('sim-u').value);
+            const t = parseFloat(document.getElementById('sim-t').value);
+
+            document.getElementById('sim-a-val').textContent = a.toFixed(1);
+            document.getElementById('sim-u-val').textContent = u.toFixed(1);
+            document.getElementById('sim-t-val').textContent = t.toFixed(1);
+            document.getElementById('sim-time-display').textContent = `t = ${t.toFixed(1)}s`;
+
+            // v = at + u
+            const v = a * t + u;
+            // s = 0.5at^2 + ut
+            const s = 0.5 * a * t * t + u * t;
+
+            document.getElementById('out-v').textContent = v.toFixed(1) + " m/s";
+            document.getElementById('out-s').textContent = s.toFixed(1) + " m";
+
+            // Move particle position in track (map displacement s from -20 to 80 into percentage 5% to 95%)
+            const pct = Math.max(5, Math.min(95, 20 + (s * 4)));
+            document.getElementById('sim-particle').style.left = pct + '%';
+        }
+
+        window.onload = function() {
+            // Populate Question Banks across all sections
+            const sections = ['home', 'powers', 'reciprocals', 'linear', 'trig', 'exp', 'definite', 'areas', 'kinematics'];
+            sections.forEach(sec => {
+                const container = document.getElementById('qb-' + sec);
+                if (!container || !db[sec]) return;
+
+                let html = `
+                    <div class="bg-surface2 border border-slate-800 rounded-[2rem] p-8 md:p-10 shadow-premium mt-12">
+                        <h3 class="text-2xl font-bold text-white mb-6 tracking-tight flex items-center gap-3">
+                            <svg class="w-6 h-6 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Practice Questions Bank
+                        </h3>
+                        <div class="space-y-6">
+                `;
+
+                const levels = ['easy', 'mid', 'hard', 'super'];
+                const levelNames = { easy: 'Level 1: Foundation', mid: 'Level 2: Intermediate', hard: 'Level 3: Advanced', super: 'Level 4: Masterclass' };
+                const levelColors = { easy: 'emerald', mid: 'sky', hard: 'amber', super: 'rose' };
+
+                levels.forEach(lvl => {
+                    if (db[sec][lvl] && db[sec][lvl].length > 0) {
+                        html += `
+                            <details class="bg-surface rounded-2xl border border-slate-800 overflow-hidden group">
+                                <summary class="p-5 font-bold cursor-pointer text-slate-200 hover:text-primary transition-colors flex items-center justify-between">
+                                    <span class="flex items-center gap-3">
+                                        <span class="w-3 h-3 rounded-full bg-${levelColors[lvl]}-500"></span>
+                                        ${levelNames[lvl]} (${db[sec][lvl].length} Questions)
+                                    </span>
+                                    <svg class="w-5 h-5 transition-transform group-open:rotate-180 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </summary>
+                                <div class="p-6 pt-2 border-t border-slate-800/60 space-y-4">
+                        `;
+
+                        db[sec][lvl].forEach((q, idx) => {
+                            html += `
+                                <div class="p-4 bg-surface2/50 rounded-xl border border-slate-800">
+                                    <p class="text-sm text-slate-300 font-medium mb-2"><strong class="text-primary font-mono">Q${idx + 1}.</strong> ${q[0]}</p>
+                                    <details class="mt-2">
+                                        <summary class="text-xs text-primary/80 hover:text-primary cursor-pointer font-semibold">Show Answer</summary>
+                                        <div class="mt-2 text-sm font-serif text-emerald-400 bg-surface p-3 rounded-lg border border-slate-800">
+                                            $${q[1]}$
+                                        </div>
+                                    </details>
+                                </div>
+                            `;
+                        });
+
+                        html += `
+                                </div>
+                            </details>
+                        `;
+                    }
+                });
+
+                html += `
+                        </div>
+                    </div>
+                `;
+
+                container.innerHTML = html;
+            });
+
+            // Initialize grapher and simulation
+            selectIntegrationType('power');
+            updateSimulation();
+
+            // Continuous animation loop for the kinematics simulator particle
+            let lastTimestamp = null;
+            function animateKinematics(timestamp) {
+                if (!lastTimestamp) lastTimestamp = timestamp;
+                const delta = (timestamp - lastTimestamp) / 1000;
+                lastTimestamp = timestamp;
+
+                const tInput = document.getElementById('sim-t');
+                if (tInput) {
+                    let currentT = parseFloat(tInput.value);
+                    currentT += delta * 0.8; // Smooth auto-advance rate
+                    if (currentT > 10) currentT = 0; // Wrap continuously from 0s to 10s
+                    tInput.value = currentT;
+                    updateSimulation();
+                }
+                requestAnimationFrame(animateKinematics);
+            }
+            requestAnimationFrame(animateKinematics);
+
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        };
+    </script>
+</body>
+          </html>
